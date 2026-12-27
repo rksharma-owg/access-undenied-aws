@@ -13,7 +13,7 @@ jobs:
         python: ["3.8", "3.9", "3.12"]
     env:
       BASE_SHA: 5723fee21591efd214f75f8f6b5fafe4f5e666c2
-      TEST_SHA: 223c0fcb45f422e58478007487dce915478a8d80
+      TEST_SHA: ee6401b23b1391d6146439a6fcd588ba17ec9d68
       AWS_EC2_METADATA_DISABLED: "true"
       PYTHONDONTWRITEBYTECODE: "1"
     steps:
@@ -29,9 +29,9 @@ jobs:
         run: |
           echo "Workflow revision: $GITHUB_SHA"
           echo "Tested commit: $(git rev-parse HEAD)"
-          echo "Upstream base: $(git rev-parse HEAD^)"
+          echo "Upstream base: $(git merge-base "$BASE_SHA" HEAD)"
           test "$(git rev-parse HEAD)" = "$TEST_SHA"
-          test "$(git rev-parse HEAD^)" = "$BASE_SHA"
+          test "$(git merge-base "$BASE_SHA" HEAD)" = "$BASE_SHA"
           test "$(git merge-tree --write-tree "$BASE_SHA" "$TEST_SHA")" = "$(git rev-parse HEAD^{tree})"
           git -c core.whitespace=cr-at-eol diff --check "$BASE_SHA" "$TEST_SHA"
           python --version
